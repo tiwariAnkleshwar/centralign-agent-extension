@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>CentrAlign Agent</title>
+  <style>
+    body { font-family: Arial, sans-serif; width: 380px; padding: 12px; }
+    textarea { width: 100%; height: 70px; font-size: 13px; }
+    button { margin-top: 8px; padding: 6px 10px; font-size: 14px; }
+    pre { background:#f4f4f4; padding:8px; border-radius:6px; max-height:200px; overflow:auto; white-space:pre-wrap }
+    .trace { margin-top:8px; }
+    .small { font-size: 12px; color:#555; }
+  </style>
+</head>
+<body>
+  <h3>Reasoning Agent</h3>
+  <textarea id="query" placeholder="Type your query (e.g. how to center elements in CSS)"></textarea>
+  <div>
+    <label class="small"><input type="checkbox" id="showTrace"> Show trace panel</label>
+  </div>
+  <button id="run">Run Agent</button>
+
+  <h4>Result</h4>
+  <pre id="result">No result yet.</pre>
+
+  <div class="trace" id="tracePanel" style="display:none">
+    <h4>Trace</h4>
+    <pre id="trace">-</pre>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

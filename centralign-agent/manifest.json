@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "CentrAlign Reasoning Agent (MVP)",
+  "version": "1.0",
+  "description": "Rule-based planner + local semantic & keyword tools (Manifest V3).",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Agent"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
