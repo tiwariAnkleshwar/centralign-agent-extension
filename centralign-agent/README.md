@@ -1,87 +1,121 @@
-🚀 CentrAlign Reasoning Agent (MVP)
-AI Agent Orchestration + Chrome Extension — Full-Stack Evaluation
+# 🚀 CentrAlign Reasoning Agent (MVP)
 
-This project implements a Manifest V3 Chrome Extension containing a rule-based AI reasoning agent with local semantic search, keyword search, hybrid mode, and a Pinecone-style fallback stub.
-It was built as part of the “AI Agent Orchestration + Chrome Extension — Full-Stack Evaluation” assignment.
+**AI Agent Orchestration + Chrome Extension | Full-Stack Evaluation**
 
-✨ Features Overview
-🔹 Rule-Based AI Planner (No LLMs)
+A Manifest V3 Chrome Extension that implements a **rule-based AI reasoning agent** capable of selecting the most appropriate search strategy based on user queries. The system combines **semantic search**, **keyword search**, **hybrid retrieval**, and a **Pinecone-style fallback mechanism** to deliver transparent, explainable, and efficient search results—without relying on Large Language Models (LLMs).
 
-1.Decides between:
-2.semantic_search
-3.keyword_search
-4.hybrid
-5.Uses transparent rules based on query length, keyword matches, score differences, etc.
+---
 
-🔹 Local Semantic Search
+## ✨ Key Features
 
-1.Bag-of-words vectorizer
-2.Word-index embedding
-3.Cosine similarity scoring
-4.Always returns top-k = 3 results
-5.Scores normalized to [0,1]
+### 🤖 Rule-Based AI Planner
 
-🔹 Local Keyword Search
+* Intelligent planner built without LLMs.
+* Automatically selects the optimal search strategy:
 
-1.Scores by counting matching words
-2.Normalized using score / max_score
-3.Returns top-3 results
+  * Semantic Search
+  * Keyword Search
+  * Hybrid Search
+* Decision-making is based on:
 
-🔹 Fallback Pinecone Stub (Bonus)
+  * Query length
+  * Keyword matches
+  * Semantic similarity
+  * Score comparison
+  * Transparent rule evaluation
 
-1.Triggered only when best score < 0.75
-2.Returns top semantic match, marked with source: "pinecone"
+### 🔍 Local Semantic Search
 
-🔹 Trace Panel
-The agent returns a full reasoning trace including:
-1.Planner reasoning
-2.Semantic scores
-3.Keyword scores
-4.OOV (Out-Of-Vocabulary) count
-5.Latency (ms)
-6.Selected planner decision
+* Lightweight Bag-of-Words vectorization
+* Word-index embedding generation
+* Cosine similarity scoring
+* Returns the **Top-3** most relevant results
+* Similarity scores normalized to the range **[0–1]**
 
-📁 Project Structure
+### 🔑 Keyword Search
+
+* Match-based keyword retrieval
+* Scores calculated using keyword frequency
+* Normalized ranking for fair comparison
+* Returns the **Top-3** matching documents
+
+### ☁️ Pinecone Fallback (Stub)
+
+* Activated only when the highest local confidence score is below **0.75**
+* Simulates a Pinecone vector database lookup
+* Returns the best semantic match with the source labeled as **"pinecone"**
+
+### 📊 Explainable AI Trace
+
+Every query includes a complete reasoning trace containing:
+
+* Planner decision
+* Decision reasoning
+* Semantic search scores
+* Keyword search scores
+* Out-of-Vocabulary (OOV) count
+* Processing latency (ms)
+* Fallback status
+
+---
+
+# 📂 Project Structure
+
+```text
 centralign-agent/
 │
-├── manifest.json        # Manifest V3 configuration
-├── background.js        # Service worker - core backend
-├── popup.html           # UI
-├── popup.js             # Frontend logic + message passing
-├── agent.js             # AI agent: planner + tools + fallback
-└── node_agent_example.js  # Bonus: local Node.js test runner
+├── manifest.json          # Chrome Extension (Manifest V3)
+├── background.js          # Service Worker & Backend Logic
+├── popup.html             # Extension UI
+├── popup.js               # Frontend & Message Passing
+├── agent.js               # Rule-Based AI Planner & Search Engine
+└── node_agent_example.js  # Node.js Test Runner
+```
 
-🧠 How the Agent Works
+---
 
-1️⃣ Popup → Background
+# 🧠 System Workflow
 
-User enters a query → sent via:
-chrome.runtime.sendMessage({ query, mode: "auto" })
+### 1. User Query
 
-2️⃣ Background → Agent
+The user enters a search query through the Chrome Extension popup.
 
-The service worker loads agent.js, runs:
-agent.run(query)
+### 2. Background Processing
 
-3️⃣ Planner Chooses Mode
+The extension forwards the request to the background service worker, which invokes the reasoning agent.
 
-1.Rule-based decision using:
-2.Query length
-3.Presence of keyword hits
-4.Semantic vs keyword score difference
+### 3. Intelligent Planning
 
-4️⃣ Tools Execute
+The rule-based planner evaluates the query and selects the most appropriate retrieval strategy:
 
-1.Semantic + Keyword (or both for hybrid)
-2.Scores sorted & normalized
+* Semantic Search
+* Keyword Search
+* Hybrid Search
 
-5️⃣ Fallback
+### 4. Search Execution
 
-If best.score < 0.75 → call Pinecone stub.
+The selected search module retrieves and ranks the most relevant documents using normalized scoring.
 
-6️⃣ Response Shape
+### 5. Fallback Decision
 
-Returned exactly as required:
+If the highest relevance score is below **0.75**, the agent automatically switches to the Pinecone fallback stub.
+
+### 6. Response Generation
+
+The agent returns a structured JSON response containing:
+
+* Planner decision
+* Best matching document
+* Confidence score
+* Search source
+* Complete reasoning trace
+* Execution latency
+
+---
+
+## 📦 Sample Response
+
+```json
 {
   "planner_decision": "semantic_search",
   "used_fallback_tool": false,
@@ -91,29 +125,40 @@ Returned exactly as required:
     "source": "local"
   },
   "trace": {
-    "reasoning": "planner steps...",
+    "reasoning": "Planner selected semantic search based on query characteristics.",
     "semantic_top_k_scores": [],
     "keyword_top_k_scores": [],
     "oov_count": 0,
     "latency_ms": 42
   }
 }
+```
 
-Running the Agent Locally
+---
 
-A Node.js test runner is included: node node_agent_example.js
-Prints example JSON results using the same planner & tool logic as in Chrome.
+# ⚙️ Running Locally
 
-🛠 How to Install the Extension (Dev Mode)
+Run the included Node.js test runner:
 
-STEP 1: Go to chrome://extensions
+```bash
+node node_agent_example.js
+```
 
-STEP 2: Enable Developer mode
+The script executes the same planner and retrieval logic used by the Chrome Extension and outputs structured JSON responses.
 
-STEP 3: Click Load unpacked
+---
 
-STEP 4:Select the centralign-agent folder
+# 🛠 Installation
 
-STEP 5: Open the extension popup
+1. Open **Chrome** and navigate to `chrome://extensions`
+2. Enable **Developer Mode**
+3. Click **Load unpacked**
+4. Select the `centralign-agent` project folder
+5. Open the extension from the Chrome toolbar
+6. Enter a query and click **Run Agent** to test the reasoning workflow
 
-STEP 6: Enter a query → Run Agent
+---
+
+## 🏷️ Tech Stack
+
+**JavaScript • Chrome Extension (Manifest V3) • Rule-Based AI • Semantic Search • Keyword Search • Cosine Similarity • Bag-of-Words • Node.js • Explainable AI**
